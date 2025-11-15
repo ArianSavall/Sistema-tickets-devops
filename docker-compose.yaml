@@ -6,15 +6,22 @@ services:
         condition: service_healthy
     env_file:
       - .env
+    networks:
+      - main_network
   reverse-proxy:
     image: nginx:1.24.0
     ports:
       - "80:80"
+      - "443:443"
     volumes:
       - ./reverse_proxy/conf.d:/etc/nginx/conf.d
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /srv/certbot/www:/var/www/certbot
     depends_on:
       - app
     restart: unless-stopped
+    networks:
+      - main_network
   db:
     image: mysql:8.0.43
     ports:
@@ -33,3 +40,6 @@ services:
       - db-data:/var/lib/mysql
 volumes:
   db-data:
+networks:
+  main_network:
+    external: true
